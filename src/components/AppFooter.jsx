@@ -26,6 +26,9 @@ const AppFooter = () => (
           </ul>
         </div>
       </details>
+      <p className="footer-analytics">
+        利用状況の把握のため、Cookie 等で閲覧・操作の情報を収集しています（<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer">Google Analytics</a> / <a href="https://privacy.microsoft.com/ja-jp/privacystatement" target="_blank" rel="noopener noreferrer">Microsoft Clarity</a>）。
+      </p>
     </div>
   </footer>
 );
