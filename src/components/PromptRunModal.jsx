@@ -4,6 +4,7 @@ import { STORAGE_KEY, AI_TOOLS } from "../constants";
 import * as Icons from "./Icons";
 import ModalOnboarding from "./ModalOnboarding";
 import { parsePromptContent, fillPrompt } from "../utils/promptContent";
+import { track, promptParams } from "../utils/analytics";
 
 // ─── Modal: PromptRunModal & モーダル内オンボーディング ──────────────────────
 const MODAL_INTRO_STEPS = [
@@ -120,17 +121,18 @@ const PromptRunModal = ({ item, contents, onClose, selectedAiTool, setSelectedAi
     setEditedPrompt(finalPromptText);
   }, [finalPromptText]);
 
-  const handleCopy = async () => {
+  const handleCopy = async (method = "copy") => {
     try {
       await navigator.clipboard.writeText(editedPrompt);
+      track("copy_prompt", { ...promptParams(item), copy_method: method });
       setCopyStatus(true);
       setTimeout(() => setCopyStatus(false), 2000);
     } catch (err) { console.error('Copy failed', err); }
   };
 
   const handleAiPaste = () => {
-    handleCopy();
     const tool = AI_TOOLS.find(t => t.id === selectedAiTool) || AI_TOOLS[0];
+    handleCopy(`ai_paste:${tool.id}`);
     let url = tool.url;
 
     // 全てのAIツールでクリップボード貼り付けを想定（URLクエリは使用しない）
@@ -261,7 +263,7 @@ const PromptRunModal = ({ item, contents, onClose, selectedAiTool, setSelectedAi
           <button className="btn-action btn-outline run-modal-ai-btn" onClick={handleAiPaste}>
             {pasteStatus ? "移動中..." : <><Icons.Sparkles /> AI貼付</>}
           </button>
-          <button className="btn-action btn-primary run-modal-copy-btn" onClick={handleCopy}>
+          <button className="btn-action btn-primary run-modal-copy-btn" onClick={() => handleCopy()}>
             {copyStatus ? "Copied!" : <><Icons.Copy /> コピー</>}
           </button>
         </div>

@@ -23,6 +23,7 @@ import ImportOptionsModal from "./components/ImportOptionsModal";
 import ContentsLoadingModal from "./components/ContentsLoadingModal";
 import PromptRunModal from "./components/PromptRunModal";
 import CrudModal from "./components/CrudModal";
+import { track } from "./utils/analytics";
 
 export default function App() {
   const { prompts, setPrompts, favs, setFavs, setNextId, nextId, toggleFav } = usePromptLibrary();
@@ -100,6 +101,23 @@ export default function App() {
     });
     return types;
   }, [filtered, debouncedQuery]);
+
+  // ─── 検索語の計測: 入力が1.5秒止まったら1回だけ送る（打鍵途中の語は送らない） ───
+  useEffect(() => {
+    const term = debouncedQuery.trim();
+    if (!term) return;
+    const timer = setTimeout(() => {
+      track("search", {
+        search_term: term.slice(0, 100),
+        search_mode: searchMode,
+        result_count: filtered.length,
+        no_results: filtered.length === 0 ? "yes" : "no",
+      });
+    }, 1500);
+    return () => clearTimeout(timer);
+    // filtered は検索語・方式から決まるため依存に含めない（絞り込み操作で再送しない）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedQuery, searchMode]);
 
   const totalPages = Math.ceil(filtered.length / PER_PAGE);
   const paged = filtered.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
